@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Straight Home: steer by the Milky Way</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="You are a dung beetle. Roll your dinner home in a straight line, with the Milky Way as your only compass. Free, in the browser. Touch, tilt, keyboard, mouse or gamepad.">
+<meta name="theme-color" content="#101a48"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Straight Home">
+<meta property="og:title" content="Straight Home: steer by the Milky Way"><meta property="og:description" content="You are a dung beetle. The galaxy is your compass. Then somebody puts a hat on you."><meta property="og:image" content="https://rajgop1.github.io/beetle/assets/card.jpg"><meta property="og:url" content="https://rajgop1.github.io/beetle/"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.png"><link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="preload" href="assets/montserrat-black.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Mont;font-weight:900;src:url(assets/montserrat-black.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Mont;font-weight:700;src:url(assets/montserrat-bold.woff2) format("woff2");font-display:swap}
+:root{--ink:#10123a;--paper:#fff4dc;--yel:#ffd84d;--u:clamp(13px,min(2.1vw,2.9vh),21px);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
+@media (orientation:portrait){:root{--u:clamp(13px,min(3.75vw,2vh),24px)}}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#101a48;color:var(--paper);font:700 var(--u)/1.35 Mont,system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.o,.o *{font-weight:900;text-shadow:0.11em 0em var(--ink),-0.11em 0em var(--ink),0em 0.11em var(--ink),0em -0.11em var(--ink),0.077em 0.077em var(--ink),-0.077em 0.077em var(--ink),0.077em -0.077em var(--ink),-0.077em -0.077em var(--ink),0.044em 0.101em var(--ink),-0.044em 0.101em var(--ink),0.101em 0.044em var(--ink),-0.101em 0.044em var(--ink),0.044em -0.101em var(--ink),-0.044em -0.101em var(--ink),0.101em -0.044em var(--ink),-0.101em -0.044em var(--ink)}h1.o{text-shadow:0.055em 0em var(--ink),-0.055em 0em var(--ink),0em 0.055em var(--ink),0em -0.055em var(--ink),0.0385em 0.0385em var(--ink),-0.0385em 0.0385em var(--ink),0.0385em -0.0385em var(--ink),-0.0385em -0.0385em var(--ink),0.022em 0.0506em var(--ink),-0.022em 0.0506em var(--ink),0.0506em 0.022em var(--ink),-0.0506em 0.022em var(--ink),0.022em -0.0506em var(--ink),-0.022em -0.0506em var(--ink),0.0506em -0.022em var(--ink),-0.0506em -0.022em var(--ink)}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:calc(var(--st) + .9em) calc(var(--sr) + 1.1em) calc(var(--sb) + 1em) calc(var(--sl) + 1.1em);pointer-events:none}
+#dist{position:absolute;left:0;top:0;line-height:1}#dist b{font-size:3.1em;font-weight:900;letter-spacing:-.02em;color:var(--yel);font-variant-numeric:tabular-nums}#dist i{font-style:normal;font-size:1.5em;color:var(--yel)}#dist div{font-size:1em;margin-top:.15em}
+#right{position:absolute;right:0;top:0;text-align:right;line-height:1}#ball{font-size:1em;margin-top:.5em}#ball b{font-size:2.3em;display:inline-block;transform-origin:100% 50%;font-variant-numeric:tabular-nums}#ball b.p{animation:p .32s}@keyframes p{40%{transform:scale(1.35);color:var(--yel)}}#ball div{margin-top:.15em}
+#pause{pointer-events:auto;border:0;background:none;width:3em;height:3em;padding:.45em;margin:-.45em -.45em 0 0;cursor:pointer}#pause svg{width:100%;height:100%;display:block;overflow:visible}
+#track{position:absolute;left:0;right:0;bottom:-.35em;height:.34em;background:#fff4dc38}#bar{height:100%;background:var(--yel);transform-origin:0 50%;transform:scaleX(0)}
+#msg{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);text-align:center;text-wrap:balance;font-size:2.6em;line-height:1.02;width:100%;color:var(--yel);opacity:0;transition:opacity .18s}#msg small{display:block;font-size:.42em;color:var(--paper);margin-top:.4em}#msg.s{opacity:1}
+@media (orientation:portrait){#msg{font-size:2.15em;top:25%}}
+#stick{position:fixed;left:calc(var(--sl) + 6.2em);top:auto;bottom:calc(var(--sb) + 2.6em);width:9.8em;height:4.6em;margin:0 0 0 -4.9em;border:.22em solid var(--paper);border-radius:2.3em;opacity:.42;pointer-events:none}#stick i{position:absolute;left:50%;top:50%;width:3.7em;height:3.7em;margin:-1.85em;border-radius:50%;background:var(--paper)}#stick.on{opacity:.88;margin-top:-2.3em}
+#hop{position:fixed;right:calc(var(--sr) + 1.7em);bottom:calc(var(--sb) + 2.2em);width:6.7em;height:6.7em;border-radius:50%;background:var(--yel);color:var(--ink);display:grid;place-content:center;font-weight:900;font-size:1em;pointer-events:none;box-shadow:0 .35em 0 var(--ink);transition:transform .06s}#hop b{font-size:1.3em;text-align:center;line-height:1}#hop.on{transform:translateY(.28em) scale(.95);box-shadow:0 .08em 0 var(--ink)}
+.scr{position:fixed;inset:0;padding:calc(var(--st) + 1.6em) calc(var(--sr) + 1.4em) calc(var(--sb) + 1.6em) calc(var(--sl) + 1.4em);display:flex;flex-direction:column;overflow:auto}
+#title{justify-content:space-between;align-items:center;text-align:center;pointer-events:none}#title>*{pointer-events:auto}h1{font-weight:900;font-size:min(5.9em,17vw);line-height:.86;letter-spacing:-.035em;color:var(--yel)}h1 span{display:block;font-size:.31em;letter-spacing:-.01em;color:var(--paper);margin-top:.55em;line-height:1.05;text-wrap:balance}
+@media (orientation:landscape){#title .row{justify-content:flex-start;margin-left:-.5em}#title{align-items:flex-start;text-align:left;padding-left:calc(var(--sl) + 3em)}h1{font-size:min(5.6em,22vh)}.how{max-width:19em}}
+button.go{font:900 1.65em/1 Mont,sans-serif;color:var(--ink);background:var(--yel);border:0;border-radius:.45em;padding:.72em 1.25em;cursor:pointer;box-shadow:0 .24em 0 var(--ink)}button.go:active{transform:translateY(.16em);box-shadow:0 .08em 0 var(--ink)}
+button.t{font:700 1em/1.2 Mont,sans-serif;color:inherit;background:none;border:0;padding:.7em .5em;cursor:pointer;text-decoration:underline;text-decoration-thickness:.12em;text-underline-offset:.28em}button:focus-visible,a:focus-visible{outline:.18em solid var(--paper);outline-offset:.2em}
+.how{margin:.95em 0 .1em;font-size:1.02em;max-width:26em}.row{display:flex;gap:.4em 1.1em;flex-wrap:wrap;align-items:center;justify-content:center}
+.sheet{align-items:center;background:#10123a99}.sheet>div{margin:auto;background:var(--paper);color:var(--ink);padding:1.7em 1.8em 1.4em;width:min(31em,100%);border-radius:.35em}.sheet h2{font-weight:900;font-size:2em;line-height:1;margin-bottom:.45em}#end>div{padding:1.3em 1.5em 1.1em}
+.set{display:flex;justify-content:space-between;align-items:center;border-top:.12em solid #10123a22;padding:.2em 0}.set button.t{font-weight:900}
+#big{display:flex;gap:1.3em;align-items:flex-end;line-height:1;margin:.2em 0 .7em}#big b{font-size:4.6em;font-weight:900;letter-spacing:-.04em;line-height:.8}#big div{font-size:1em}#big .n b{white-space:nowrap;font-size:1.9em;letter-spacing:-.02em;display:block;line-height:1.1}
+#end{background:none}@media(min-aspect-ratio:13/10){#end>div{margin-left:4vw}}@media(max-aspect-ratio:4/5){#end>div{margin-bottom:0}}#who{font-size:1.12em;margin-bottom:.9em}#end .row{margin-top:1em;justify-content:flex-start}a{color:inherit}.fine{font-size:.78em;opacity:.8;margin-top:.9em}
+#load{position:fixed;inset:0;background:#101a48;display:grid;place-content:center;text-align:center;transition:opacity .5s;z-index:9}#load b{font-size:2.2em;font-weight:900;color:var(--yel)}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="c" aria-label="Game view: a dung beetle rolling its ball under the Milky Way"></canvas>
+<div id="hud" hidden>
+  <div id="dist" class="o"><b id="mn">0.0</b> <i>m</i><div>of 10 from the pile</div></div>
+  <div id="right"><button id="pause" aria-label="Pause"><svg viewBox="0 0 20 20"><path d="M3 2h5v16H3zM12 2h5v16h-5z" fill="#fff4dc" stroke="#10123a" stroke-width="3.4" paint-order="stroke" stroke-linejoin="round"/></svg></button><div id="ball" class="o"><b id="gn">24</b> g<div>of dinner</div></div></div>
+  <div id="msg" class="o" role="status"></div><div id="track"><div id="bar"></div></div>
+</div>
+<div id="stick" hidden><i></i></div><div id="hop" hidden><b>HOP ON</b></div>
+<section id="title" class="scr" hidden>
+  <h1 class="o">STRAIGHT HOME<span>Steer your dinner by the Milky Way</span></h1>
+  <div class="tb"><button class="go" id="play">Roll</button><p class="how o" id="how"></p><div class="row o" id="opts"><button class="t" id="tiltb" hidden>Steer by tilting</button><button class="t snd">Sound on</button></div></div>
+</section>
+<section id="paused" class="scr sheet" hidden><div><h2>Catching your breath</h2>
+  <div class="set"><span>Sound</span><button class="t snd">On</button></div><div class="set" id="tiltrow"><span>Tilt steering</span><button class="t" id="tiltp">Off</button></div>
+  <p class="fine" id="keys"></p><div class="row" style="margin-top:1.1em"><button class="go" id="resume">Keep rolling</button><button class="t" id="again">Start over</button></div></div></section>
+<section id="end" class="scr sheet" hidden><div><h2 id="rank"></h2><div id="big"><b id="es"></b><div>points<br><span id="eb"></span></div><div class="n"><b id="eg"></b>of dung</div><div class="n"><b id="ep"></b>straight</div></div><p id="who"></p>
+  <button class="go" id="share">Dare a friend</button><div class="row"><button class="t" id="replay">Roll again</button><a id="video" target="_blank" rel="noopener">See the real beetle with the hat</a></div><p class="fine">A game by What If Snacks on YouTube.</p></div></section>
+<div id="load"><b class="o">STRAIGHT HOME</b><div id="lt">Waiting for dark</div></div>
+<script type="module" src="js/main.js"></script>
+<noscript>This game needs JavaScript.</noscript>
+</body>
+</html>
